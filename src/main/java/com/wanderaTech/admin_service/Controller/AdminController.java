@@ -5,6 +5,7 @@ import com.wanderaTech.admin_service.Service.AdminServiceImplementation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,5 +27,13 @@ public class AdminController {
     @GetMapping("/totalcustomer")
     public Long getTotalCustomers() {
         return adminServiceImplementation.getTotalCustomersNumber();
+    }
+
+    @PostMapping("/disActivate/SellerAccont/")
+    public Mono<String> disActivateSellerAccount(
+            @RequestHeader("X-User-Id") String adminId,
+            @RequestBody boolean active
+    ){
+        return adminServiceImplementation.disActivateSellerAccount(adminId,active);
     }
 }
