@@ -1,11 +1,16 @@
 package com.wanderaTech.admin_service.Controller;
 
+import com.wanderaTech.admin_service.AdminDto.OrderResponse;
 import com.wanderaTech.admin_service.AdminDto.UserResponse;
 import com.wanderaTech.admin_service.Service.AdminServiceImplementation;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -29,11 +34,33 @@ public class AdminController {
         return adminServiceImplementation.getTotalCustomersNumber();
     }
 
-    @PostMapping("/disActivate/SellerAccont/")
-    public Mono<String> disActivateSellerAccount(
+    @PutMapping("/deactivate-seller")
+    public ResponseEntity<String> deactivateSeller(
             @RequestHeader("X-User-Id") String adminId,
-            @RequestBody boolean active
+            @RequestParam String email){
+
+        adminServiceImplementation.deactivateSellerAccount(email,adminId);
+
+        return ResponseEntity.ok("Seller account deactivated successfully");
+    }
+
+    @PutMapping("/activate/account")
+    public ResponseEntity<String> activateSeller(
+            @RequestHeader("X-User-Id") String adminId,
+            @RequestParam String email
     ){
-        return adminServiceImplementation.disActivateSellerAccount(adminId,active);
+        adminServiceImplementation.activateSellerAccount(adminId,email);
+        return ResponseEntity.ok("Seller account activated successfully");
+    }
+
+    @GetMapping("/orders/date")
+    public ResponseEntity<List<OrderResponse>> getOrdersByDate(
+            @RequestParam LocalDate orderDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size){
+
+        return ResponseEntity.ok(
+                adminServiceImplementation.getOrdersByDate(orderDate, page, size)
+        );
     }
 }

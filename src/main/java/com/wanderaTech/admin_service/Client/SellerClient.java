@@ -1,9 +1,9 @@
 package com.wanderaTech.admin_service.Client;
 
+import com.wanderaTech.admin_service.AdminDto.SellerStatusRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
 
 @Service
 @RequiredArgsConstructor
@@ -12,25 +12,33 @@ public class SellerClient {
     private final WebClient.Builder webClient;
 
     //this communicates to seller service to activate seller account
-    public Mono<String> disActivateSellerAccount(boolean active) {
+    public void disActivateSellerAccount(String email, boolean active) {
+        SellerStatusRequest request = new SellerStatusRequest(email, active);
 
-        return webClient
+         webClient
                 .baseUrl("http://seller-service")
                 .build()
-                .post()
-                .uri("/api/seller/inactivate/account/{email}", email, active)
+                .put()
+                .uri("/api/seller/diactivate/account/{email}")
+                .bodyValue(request)
                 .retrieve()
-                .bodyToMono(String.class);
+                .bodyToMono(void.class);
+
     }
 
-    //this communicates to seller service to activate seller account
-    public Mono<String> activateSellerAccount(String email,boolean active) {
-        return webClient
+    // communication that communicate to seller service (webclient)
+    public void activateSellerAccount(String email, boolean active) {
+        SellerStatusRequest request = new SellerStatusRequest(email, active);
+
+        webClient
                 .baseUrl("http://seller-service")
                 .build()
-                .post()
-                .uri("/api/seller/activate/account/{email}", email, active)
+                .put()
+                .uri("/api/seller/activate/account")
+                .bodyValue(request)
                 .retrieve()
-                .bodyToMono(String.class);
+                .bodyToMono(void.class);
+
     }
+
 }
